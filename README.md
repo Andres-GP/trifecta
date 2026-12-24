@@ -2,35 +2,66 @@
 
 # Trifecta
 
-**Compare listed companies across Colombia, Chile and Peru, ahead of the nuam market integration.**
+**The biggest companies of Colombia, Chile and Peru in one table, converted to dollars with one rule.**
 
+[![CI](https://github.com/Andres-GP/trifecta/actions/workflows/ci.yml/badge.svg)](https://github.com/Andres-GP/trifecta/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
+
+[**Live app →**](https://trifecta-latam.vercel.app)
 
 </div>
 
-> 🗺️ **Planned.** Built on [sancocho](https://github.com/Andres-GP/sancocho).
-
 ## The problem
 
-The stock exchanges of Colombia, Chile and Peru are merging into one market, **nuam**, with full integration expected during 2027. Colombian investors will be able to buy Chilean and Peruvian shares through their local broker, but most know nothing about those companies. Their filings sit with three different regulators, in different formats and currencies, and free company-level data for these markets is hard to find.
+The stock exchanges of Colombia, Chile and Peru are merging into one market, **nuam**. A Colombian investor will soon be able to buy a Chilean or Peruvian share from a local broker, but the companies behind those shares report to three different regulators, in three formats (open data, XBRL zips and a SOAP service) and three currencies. There is no free place to put them side by side.
 
-## What it will do
+## What it does
 
-- One schema for the financial statements of listed companies in the three countries, all reported under IFRS.
-- Cross-market comparisons: *"Which bank pays the better dividend, a Colombian or a Chilean one?"*, *"Which companies trade cheap against their regional peers?"*
-- Answers with every figure cited to its filing, and currency handled explicitly.
+- **One table** of 244 companies (Colombia 45, Chile 30, Peru 169) for fiscal year 2025: revenue, net income, assets, margin, ROE and leverage, all in US dollars.
+- **Company pages** with the original figures in local currency, ratios against the sector median in the three countries and at home, and the largest peers in the other two countries.
+- **Side-by-side comparison** of up to four companies.
+- **An analyst** you can ask in Spanish. A Gemini model calls three tools over the dataset (`find_companies`, `rank_companies`, `compare_companies`), and a guardrail checks every number in its answer against what the tools returned. If one does not match it retries once, then flags it in the UI.
 
-## How it will be measured
+## Where the numbers come from
 
-LLM extraction from PDF filings is scored against the structured data regulators already publish, which gives an exact ground truth. Accuracy, cost and latency are tracked per model and per country, and run in CI.
+| Country  | Regulator       | Source                          | Format                    |
+| -------- | --------------- | ------------------------------- | ------------------------- |
+| Colombia | Supersociedades | datos.gov.co (Socrata)          | JSON, thousands of COP    |
+| Chile    | CMF             | Annual IFRS filings             | XBRL in zip, full units   |
+| Peru     | SMV             | `WebServiceInfoFinanciera.asmx` | SOAP with JSON, thousands |
 
-## Roadmap
+FX: Colombian TRM (datos.gov.co), Chilean _dólar observado_ (mindicador.cl) and the SBS rate from BCRP. **Flows convert at the year average, balance items at the year-end rate**, the same rule IFRS uses to consolidate a foreign subsidiary.
 
-- [ ] Verify data access for Chile (CMF) and Peru (SMV)
-- [ ] Unified schema and extraction pipeline
-- [ ] Extraction benchmark against structured filings
-- [ ] Comparison app
+> **Known gap.** Colombian issuers listed on the exchange (Ecopetrol, ISA, Grupo Argos…) report to the Superintendencia Financiera, which does not publish open data. The Colombian side therefore lists the largest companies reporting to Supersociedades. The app says so on the page.
+
+## Architecture
+
+```
+packages/data   @trifecta/data  Pure TypeScript: one schema, parsers for each regulator,
+                                FX conversion, ratios. `pnpm dataset` rebuilds data/trifecta.json.
+packages/ai     @trifecta/ai    Provider-agnostic LLM interface (Gemini, any OpenAI-compatible),
+                                retries, in-memory tracing, number grounding, the tool-calling agent.
+apps/web        @trifecta/web   Next.js 16. 250 pages prerendered; only /api/ask runs on demand.
+```
+
+The dataset is ~200 KB of JSON shipped with the build. No database, no server to keep running, so it costs nothing to host.
+
+## Run it
+
+```bash
+nvm use            # Node 22
+corepack enable
+pnpm install
+pnpm dev           # http://localhost:3000
+pnpm --filter @trifecta/data dataset   # optional: rebuild the dataset from the regulators
+```
+
+Set `GEMINI_API_KEY` in `apps/web/.env.local` to turn on the analyst (free tier is enough).
+
+## Quality
+
+`pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` run in CI on every pull request. The data package sits at ~97% line coverage; the agent's tool layer at 100%.
 
 ## License
 
-[MIT](LICENSE)
+MIT. Not investment advice. Not affiliated with any regulator or with nuam.

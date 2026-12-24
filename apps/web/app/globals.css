@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Trifecta. A financial paper: warm newsprint, near-black ink, and one
+   colour per country that means the same thing on every page.
+   Colombia is yellow, Chile is blue, Peru is red.
+   ========================================================================== */
+:root {
+  --paper: #f5f2ea;
+  --paper-2: #ebe6da;
+  --surface: #fffdf8;
+  --ink: #16140f;
+  --ink-2: rgb(22 20 15 / 0.7);
+  --ink-3: rgb(22 20 15 / 0.5);
+  --ink-4: rgb(22 20 15 / 0.14);
+  --line: rgb(22 20 15 / 0.1);
+  --co: #f4b400;
+  --co-soft: #fdf0c8;
+  --co-ink: #8a6300;
+  --cl: #2b59c3;
+  --cl-soft: #e1e8f8;
+  --pe: #d7263d;
+  --pe-soft: #fae1e4;
+  --good: #1d7a4c;
+  --bad: #c2372a;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-line: var(--line);
+  --color-co: var(--co);
+  --color-co-soft: var(--co-soft);
+  --color-co-ink: var(--co-ink);
+  --color-cl: var(--cl);
+  --color-cl-soft: var(--cl-soft);
+  --color-pe: var(--pe);
+  --color-pe-soft: var(--pe-soft);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --shadow-card: 0 1px 0 rgb(22 20 15 / 0.06), 0 12px 30px -18px rgb(22 20 15 / 0.22);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+}
+
+.condensed {
+  font-stretch: 75%;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--co);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
