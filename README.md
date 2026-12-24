@@ -76,6 +76,22 @@ Two layers, because they catch different things:
 
 It runs in GitHub Actions on pull requests that touch the agent, the eval or the data, and on demand (`Agent eval` workflow). The report lands in the job summary. Locally: `GEMINI_API_KEY=... pnpm --filter @trifecta/evals eval`.
 
+## Observability
+
+Each analyst question becomes one trace in a self-hosted
+[Langfuse](https://langfuse.com) on Oracle Cloud's free tier
+([faro](https://github.com/Andres-GP/faro)): the agent span, every model call
+with tokens and latency, each tool call, and a `grounded` score from the
+guardrail. Spans are sent over OpenTelemetry after the response, with a 3 second
+timeout, so if Langfuse is down nothing changes for the user.
+
+The agent eval sends its runs there too: one public trace per case, grouped in a
+session per run, with `eval_tool`, `eval_entity`, `eval_figure` and
+`eval_grounded` as scores.
+
+Set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and
+`LANGFUSE_PROJECT_ID` to turn it on. Without them nothing is sent.
+
 ## Quality
 
 `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` run in CI on every pull request. The data package sits at ~97% line coverage; the agent's tool layer at 100%.
