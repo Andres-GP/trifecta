@@ -74,6 +74,9 @@ Two layers, because they catch different things:
 | Right figure  | It quoted the expected figure at the displayed precision | 70%  |
 | Grounded      | Every number in the answer came from a tool              | 90%  |
 
+**Latest run** (Gemini free tier, 2026-12-24): 14 of 14 on all four checks,
+1 to 5 tool steps per question.
+
 It runs in GitHub Actions on pull requests that touch the agent, the eval or the data, and on demand (`Agent eval` workflow). The report lands in the job summary. Locally: `GEMINI_API_KEY=... pnpm --filter @trifecta/evals eval`.
 
 ## Observability
