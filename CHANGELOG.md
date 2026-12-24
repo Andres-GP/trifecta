@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-24
+
+### Added
+
+- Traces to a self-hosted Langfuse ([faro](https://github.com/Andres-GP/faro)) as OpenTelemetry spans, sent after the response, fail-open with a 3 second timeout.
+- Agent eval sends one public trace per case with `eval_tool`, `eval_entity`, `eval_figure` and `eval_grounded` scores.
+- Guardrail result sent as a `grounded` score. Off unless `LANGFUSE_*` is set.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
