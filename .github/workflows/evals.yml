@@ -1,0 +1,55 @@
+name: Agent eval
+
+# Asks the real agent 14 questions whose answers are computed from the dataset
+# and gates on tool choice, company, figure and grounding. Runs when the agent
+# or the eval changes, and on demand. It spends free-tier quota, so it does not
+# run on every push.
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: Questions to ask (0 = all)
+        default: "0"
+      model:
+        description: Gemini model id (empty = the pinned default)
+        default: ""
+  pull_request:
+    paths:
+      - packages/ai/src/**
+      - packages/evals/src/**
+      - packages/data/data/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=@trifecta/ai
+      - run: pnpm --filter @trifecta/evals eval
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ inputs.model }}
+          CASES: ${{ inputs.cases }}
+      - name: Publish report
+        if: always()
+        run: cat packages/evals/reports/agent.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "No report (no API key?)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: agent-eval
+          path: packages/evals/reports/
+          if-no-files-found: ignore
