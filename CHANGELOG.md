@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-24
+
+### Changed
+
+- README: first real agent eval run on the Gemini free tier, 14 of 14 on tool, company, figure and grounded.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added
