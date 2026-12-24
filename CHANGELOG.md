@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-23
+
+### Added
+
+- Dataset of 244 companies from Colombia (Supersociedades), Chile (CMF) and Peru (SMV) for FY2025, in US dollars.
+- Ranking table with country, sector and metric filters, and a compare tray.
+- Company pages with sector medians and cross-country peers.
+- Side-by-side comparison of up to four companies.
+- Analyst chat: Gemini tool-calling agent with a number-grounding guardrail.
+- Monthly data refresh workflow.
