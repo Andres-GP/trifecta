@@ -3,35 +3,37 @@ import type { Country } from "@trifecta/data";
 /** One place for country styling so the colours never drift between pages. */
 export const LOOK: Record<
   Country,
-  { name: string; dot: string; soft: string; text: string; flag: string; hex: string }
+  { name: string; code: string; dot: string; text: string; ring: string; tint: string; hex: number }
 > = {
   CO: {
     name: "Colombia",
+    code: "CO",
     dot: "bg-co",
-    soft: "bg-co-soft",
-    text: "text-co-ink",
-    flag: "CO",
-    hex: "#f4b400",
+    text: "text-co",
+    ring: "ring-co/40",
+    tint: "bg-co/10",
+    hex: 0xffc93c,
   },
   CL: {
     name: "Chile",
+    code: "CL",
     dot: "bg-cl",
-    soft: "bg-cl-soft",
     text: "text-cl",
-    flag: "CL",
-    hex: "#2b59c3",
+    ring: "ring-cl/40",
+    tint: "bg-cl/10",
+    hex: 0x6b95ff,
   },
   PE: {
     name: "Perú",
+    code: "PE",
     dot: "bg-pe",
-    soft: "bg-pe-soft",
     text: "text-pe",
-    flag: "PE",
-    hex: "#d7263d",
+    ring: "ring-pe/40",
+    tint: "bg-pe/10",
+    hex: 0xff5470,
   },
 };
 
-/** Ratios from @trifecta/data already come in percent (17.5 means 17.5 %). */
 export function pct(v: number | null | undefined, digits = 1): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return "—";
   return `${v.toLocaleString("es-CO", { maximumFractionDigits: digits, minimumFractionDigits: digits })} %`;

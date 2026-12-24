@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { GithubIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
+import { DATA } from "@/lib/data";
 import { REPO } from "@/lib/site";
 import "./globals.css";
 
@@ -27,81 +28,93 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-export const viewport: Viewport = { themeColor: "#f5f2ea" };
+export const viewport: Viewport = { themeColor: "#070b14", colorScheme: "dark" };
 
 const NAV = [
-  ["/#tabla", "La tabla"],
+  ["/#tabla", "Screener"],
   ["/#paises", "Países"],
-  ["/#metodo", "Cómo se calcula"],
+  ["/#analista", "Analista"],
+  ["/#metodo", "Método"],
 ] as const;
+
+const rate = (n: number) => n.toLocaleString("es-CO", { maximumFractionDigits: 2 });
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es-CO" className={`${archivo.variable} ${GeistMono.variable}`}>
       <body className="min-h-dvh overflow-x-clip">
-        <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-md">
-          <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-            <Link href="/" className="flex items-center gap-2.5 text-[17px] font-semibold">
+        <header className="sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur-xl">
+          <nav className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-5">
+            <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
               <Logo />
               Trifecta
             </Link>
-            <div className="hidden items-center gap-1 text-sm text-ink-2 md:flex">
+            <div className="hidden items-center text-sm text-fg-2 md:flex">
               {NAV.map(([href, label]) => (
                 <Link
                   key={href}
                   href={href}
-                  className="rounded-lg px-3 py-2 hover:bg-ink/5 hover:text-ink"
+                  className="rounded-md px-3 py-1.5 transition hover:bg-panel-2 hover:text-fg"
                 >
                   {label}
                 </Link>
               ))}
             </div>
-            <div className="flex items-center gap-2">
-              <a
-                href={REPO}
-                className="hidden h-9 items-center gap-1.5 rounded-lg px-3 text-sm text-ink-2 hover:bg-ink/5 hover:text-ink sm:flex"
-              >
-                <GithubIcon className="h-4 w-4" /> Código
-              </a>
-              <Link
-                href="/#analista"
-                className="inline-flex h-9 items-center rounded-lg bg-ink px-3.5 text-sm font-medium text-paper hover:bg-ink/85"
-              >
-                <span className="sm:hidden">Preguntar</span>
-                <span className="hidden sm:inline">Pregúntale a los datos</span>
-              </Link>
-            </div>
+            <a
+              href={REPO}
+              className="flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm text-fg-2 ring-1 ring-line hover:text-fg hover:ring-line-2"
+            >
+              <GithubIcon className="h-4 w-4" />
+              <span className="hidden sm:inline">Código</span>
+            </a>
           </nav>
+          <div className="border-t border-line bg-bg-2/60">
+            <div className="mx-auto flex h-8 max-w-7xl items-center gap-6 overflow-x-auto px-5 text-[11px] whitespace-nowrap">
+              <span className="label">FY{DATA.year} · USD por moneda</span>
+              {DATA.fx.map((r) => (
+                <span key={r.currency} className="num flex gap-2 text-fg-2" title={r.source}>
+                  <span className="text-fg-3">USD/{r.currency}</span>
+                  {rate(r.average)}
+                  <span className="text-fg-3">prom.</span>
+                  {rate(r.yearEnd)}
+                  <span className="text-fg-3">cierre</span>
+                </span>
+              ))}
+            </div>
+          </div>
         </header>
         {children}
-        <footer className="mx-auto mt-28 max-w-6xl px-5 pb-12">
-          <div className="flex flex-col gap-6 border-t border-ink pt-8 text-sm text-ink-2 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex items-center gap-2.5 text-ink">
-              <Logo />
-              <span className="font-semibold">Trifecta</span>
+        <footer className="mx-auto mt-24 max-w-7xl px-5 pb-12">
+          <div className="grid gap-8 border-t border-line pt-8 text-sm text-fg-2 sm:grid-cols-[1fr_auto]">
+            <div>
+              <div className="flex items-center gap-2.5 text-fg">
+                <Logo />
+                <span className="font-semibold">Trifecta</span>
+              </div>
+              <p className="mt-4 max-w-md text-xs leading-relaxed text-fg-3">
+                Cifras de estados financieros públicos, convertidas a dólares por Trifecta. No es
+                asesoría de inversión. No estamos afiliados a ningún regulador. Código abierto, MIT.
+              </p>
             </div>
             <ul className="grid gap-2 sm:text-right">
+              <li className="label">Fuentes</li>
               <li>
-                <a className="hover:text-ink" href="https://www.datos.gov.co/" rel="noreferrer">
-                  Colombia: Supersociedades en datos.gov.co
+                <a className="hover:text-fg" href="https://www.datos.gov.co/" rel="noreferrer">
+                  Colombia · Supersociedades
                 </a>
               </li>
               <li>
-                <a className="hover:text-ink" href="https://www.cmfchile.cl/" rel="noreferrer">
-                  Chile: estados financieros XBRL de la CMF
+                <a className="hover:text-fg" href="https://www.cmfchile.cl/" rel="noreferrer">
+                  Chile · CMF, XBRL
                 </a>
               </li>
               <li>
-                <a className="hover:text-ink" href="https://www.smv.gob.pe/" rel="noreferrer">
-                  Perú: información financiera de la SMV
+                <a className="hover:text-fg" href="https://www.smv.gob.pe/" rel="noreferrer">
+                  Perú · SMV
                 </a>
               </li>
             </ul>
           </div>
-          <p className="mt-6 max-w-2xl text-xs text-ink-3">
-            Cifras de estados financieros públicos, convertidas a dólares por Trifecta. No es
-            asesoría de inversión. No estamos afiliados a ningún regulador. Código abierto, MIT.
-          </p>
         </footer>
       </body>
     </html>
