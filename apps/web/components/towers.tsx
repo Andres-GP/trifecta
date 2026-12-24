@@ -9,7 +9,7 @@ export interface Tower {
   readonly value: number;
 }
 
-const COLOR = { CO: 0xf4b400, CL: 0x2b59c3, PE: 0xd7263d } as const;
+const COLOR = { CO: 0xffc93c, CL: 0x6b95ff, PE: 0xff5470 } as const;
 const ORDER = ["CO", "CL", "PE"] as const;
 
 /**
@@ -33,8 +33,8 @@ export function Towers({ towers }: { towers: readonly Tower[] }) {
     camera.position.set(14, 11.5, 17);
     camera.lookAt(0, 1.1, 0);
 
-    scene.add(new THREE.HemisphereLight(0xfffdf5, 0xd9d2c2, 2.4));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+    scene.add(new THREE.HemisphereLight(0x9fb4e8, 0x070b14, 1.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
     sun.position.set(6, 12, 4);
     scene.add(sun);
 
@@ -42,12 +42,9 @@ export function Towers({ towers }: { towers: readonly Tower[] }) {
     city.rotation.y = 0.9;
     scene.add(city);
 
-    const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(7.2, 64),
-      new THREE.MeshStandardMaterial({ color: 0xebe6da, roughness: 1 }),
-    );
-    ground.rotation.x = -Math.PI / 2;
-    city.add(ground);
+    // A wire grid instead of a floor: reads as a chart, not a city model.
+    const grid = new THREE.GridHelper(15, 30, 0x2a3a5c, 0x1a253c);
+    city.add(grid);
 
     const geometry = new THREE.BoxGeometry(1, 1, 1);
     geometry.translate(0, 0.5, 0);
@@ -61,8 +58,10 @@ export function Towers({ towers }: { towers: readonly Tower[] }) {
       const cz = Math.sin(angle) * 3.6;
       const material = new THREE.MeshStandardMaterial({
         color: COLOR[country],
-        roughness: 0.55,
-        metalness: 0.05,
+        roughness: 0.4,
+        metalness: 0.1,
+        emissive: COLOR[country],
+        emissiveIntensity: 0.18,
       });
       const mine = towers
         .filter((t) => t.country === country)
