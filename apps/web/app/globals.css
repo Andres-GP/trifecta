@@ -96,10 +96,13 @@ h3 {
   color: var(--bg);
 }
 
-:focus-visible {
-  outline: 2px solid var(--cl);
-  outline-offset: 2px;
-  border-radius: 4px;
+/* In the base layer so utilities like focus:outline-none on inputs inside a ringed box win. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--cl);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 details > summary {
