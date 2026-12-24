@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-24
+
+### Added
+
+- Agent eval: 14 questions with ground truth computed from the dataset, scored on tool, company, figure and grounding, with gates in CI.
+
 ## [0.2.1] - 2026-12-24
 
 ### Fixed
