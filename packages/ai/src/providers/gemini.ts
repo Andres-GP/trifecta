@@ -68,7 +68,7 @@ export class GeminiLlm implements Llm {
 
   constructor(options: GeminiOptions) {
     this.model = options.model ?? GEMINI_DEFAULT_MODEL;
-    this.#models = options.models ?? new GoogleGenAI({ apiKey: options.apiKey }).models;
+    this.#models = options.models ?? new GoogleGenAI({ apiKey: options.apiKey.trim() }).models;
   }
 
   async generate(request: GenerateRequest): Promise<GenerateResult> {

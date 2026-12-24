@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] - 2026-12-24
+
+### Fixed
+
+- The AI features showed as off on statically rendered pages: Turborepo's strict env mode hid `GEMINI_API_KEY` from the build. The build task now declares the env vars it reads.
+- The Gemini API key is trimmed before use, so a stray newline from pasting it no longer breaks the request header.
+
 ## [0.4.1] - 2026-12-24
 
 ### Changed
