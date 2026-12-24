@@ -39,6 +39,8 @@ FX: Colombian TRM (datos.gov.co), Chilean _dólar observado_ (mindicador.cl) and
 ```
 packages/data   @trifecta/data  Pure TypeScript: one schema, parsers for each regulator,
                                 FX conversion, ratios. `pnpm dataset` rebuilds data/trifecta.json.
+packages/evals  @trifecta/evals 14 questions with ground truth computed from the dataset; scores the
+                                real agent on tool choice, company, figure and grounding, with gates.
 packages/ai     @trifecta/ai    Provider-agnostic LLM interface (Gemini, any OpenAI-compatible),
                                 retries, in-memory tracing, number grounding, the tool-calling agent.
 apps/web        @trifecta/web   Next.js 16. 250 pages prerendered; only /api/ask runs on demand.
@@ -57,6 +59,22 @@ pnpm --filter @trifecta/data dataset   # optional: rebuild the dataset from the 
 ```
 
 Set `GEMINI_API_KEY` in `apps/web/.env.local` to turn on the analyst (free tier is enough).
+
+## Evaluation
+
+Two layers, because they catch different things:
+
+1. **Data.** Every filing has to balance (assets = liabilities + equity, within 1%) before it enters the table. All 244 pass. This check found a unit bug in the Colombian ranking and two dead Chilean RUTs.
+2. **Agent.** `packages/evals` builds 14 questions from the dataset itself (rankings by country and sector, lookups, head-to-head comparisons), so the expected company and figure are exact and move with the data. The real agent answers each one and is scored on:
+
+| Metric        | What it checks                                           | Gate |
+| ------------- | -------------------------------------------------------- | ---- |
+| Right tool    | It called one of the tools that can answer               | 90%  |
+| Right company | It landed on the expected company and named it           | 80%  |
+| Right figure  | It quoted the expected figure at the displayed precision | 70%  |
+| Grounded      | Every number in the answer came from a tool              | 90%  |
+
+It runs in GitHub Actions on pull requests that touch the agent, the eval or the data, and on demand (`Agent eval` workflow). The report lands in the job summary. Locally: `GEMINI_API_KEY=... pnpm --filter @trifecta/evals eval`.
 
 ## Quality
 
