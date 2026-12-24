@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { GeminiLlm, withRetry } from "@trifecta/ai";
+import { exportTrace, GeminiLlm, langfuseConfig, withRetry } from "@trifecta/ai";
 import type { Dataset } from "@trifecta/data";
 import { buildCases } from "./cases.js";
 import { report } from "./report.js";
@@ -21,7 +21,28 @@ const cases = limit > 0 ? all.slice(0, limit) : all;
 const model = process.env.GEMINI_MODEL;
 const llm = withRetry(new GeminiLlm({ apiKey, ...(model ? { model } : {}) }), { retries: 4 });
 
+// With LANGFUSE_* set, every case also lands in Langfuse as a public trace with
+// its scores, grouped in one session per run. Export failures never fail the eval.
+const langfuse = langfuseConfig({ LANGFUSE_ENVIRONMENT: "eval", ...process.env });
+const session = `eval-${new Date().toISOString().slice(0, 16)}`;
+const exports: Promise<{ ok: boolean }>[] = [];
+
 const run = await runEval(llm, data, cases, {
+  ...(langfuse
+    ? {
+        onTrace: (t) => {
+          exports.push(
+            exportTrace(langfuse, {
+              ...t,
+              service: "trifecta",
+              sessionId: session,
+              public: true,
+              tags: ["trifecta", ...(t.tags ?? [])],
+            }),
+          );
+        },
+      }
+    : {}),
   pauseMs: Number(process.env.PAUSE_MS ?? "4000"),
   onCase: (s) => {
     console.log(
@@ -29,6 +50,13 @@ const run = await runEval(llm, data, cases, {
     );
   },
 });
+
+if (exports.length) {
+  const sent = (await Promise.all(exports)).filter((r) => r.ok).length;
+  console.log(
+    `Langfuse: ${String(sent)}/${String(exports.length)} traces sent, session ${session}`,
+  );
+}
 
 const md = report(run, cases);
 mkdirSync(new URL("../reports/", import.meta.url), { recursive: true });

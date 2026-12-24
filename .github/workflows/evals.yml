@@ -44,6 +44,11 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ inputs.model }}
           CASES: ${{ inputs.cases }}
+          # Optional: each case also becomes a public trace in the self-hosted Langfuse.
+          LANGFUSE_BASE_URL: ${{ vars.LANGFUSE_BASE_URL }}
+          LANGFUSE_PROJECT_ID: ${{ vars.LANGFUSE_PROJECT_ID }}
+          LANGFUSE_PUBLIC_KEY: ${{ vars.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
       - name: Publish report
         if: always()
         run: cat packages/evals/reports/agent.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "No report (no API key?)" >> "$GITHUB_STEP_SUMMARY"
