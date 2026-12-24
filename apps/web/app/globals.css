@@ -1,90 +1,105 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Trifecta. A financial paper: warm newsprint, near-black ink, and one
-   colour per country that means the same thing on every page.
-   Colombia is yellow, Chile is blue, Peru is red.
+   Trifecta. A market terminal at night: deep ink-blue, hairline grid,
+   monospace numbers, and one neon per country that means the same thing on
+   every page. Colombia is gold, Chile is blue, Peru is red.
+   Surfaces get lighter as they rise; nothing sits on pure black.
    ========================================================================== */
 :root {
-  --paper: #f5f2ea;
-  --paper-2: #ebe6da;
-  --surface: #fffdf8;
-  --ink: #16140f;
-  --ink-2: rgb(22 20 15 / 0.7);
-  --ink-3: rgb(22 20 15 / 0.5);
-  --ink-4: rgb(22 20 15 / 0.14);
-  --line: rgb(22 20 15 / 0.1);
-  --co: #f4b400;
-  --co-soft: #fdf0c8;
-  --co-ink: #8a6300;
-  --cl: #2b59c3;
-  --cl-soft: #e1e8f8;
-  --pe: #d7263d;
-  --pe-soft: #fae1e4;
-  --good: #1d7a4c;
-  --bad: #c2372a;
-  color-scheme: light;
+  --bg: #070b14;
+  --bg-2: #0a101c;
+  --panel: #0e1524;
+  --panel-2: #141d31;
+  --panel-3: #1b263d;
+  --fg: #e6ecf7;
+  --fg-2: rgb(230 236 247 / 0.7);
+  --fg-3: rgb(230 236 247 / 0.46);
+  --fg-4: rgb(230 236 247 / 0.16);
+  --line: rgb(148 170 214 / 0.12);
+  --line-2: rgb(148 170 214 / 0.22);
+  --co: #ffc93c;
+  --cl: #6b95ff;
+  --pe: #ff5470;
+  --up: #3ddc97;
+  --down: #ff6b6b;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-paper-2: var(--paper-2);
-  --color-surface: var(--surface);
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-ink-3: var(--ink-3);
-  --color-ink-4: var(--ink-4);
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-panel-3: var(--panel-3);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-fg-4: var(--fg-4);
   --color-line: var(--line);
+  --color-line-2: var(--line-2);
   --color-co: var(--co);
-  --color-co-soft: var(--co-soft);
-  --color-co-ink: var(--co-ink);
   --color-cl: var(--cl);
-  --color-cl-soft: var(--cl-soft);
   --color-pe: var(--pe);
-  --color-pe-soft: var(--pe-soft);
-  --color-good: var(--good);
-  --color-bad: var(--bad);
+  --color-up: var(--up);
+  --color-down: var(--down);
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --shadow-card: 0 1px 0 rgb(22 20 15 / 0.06), 0 12px 30px -18px rgb(22 20 15 / 0.22);
 }
 
 html {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--bg);
+  color: var(--fg);
   -webkit-font-smoothing: antialiased;
   scroll-behavior: smooth;
 }
 
 body {
   font-family: var(--font-sans);
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(107 149 255 / 0.1), transparent 60%),
+    radial-gradient(40rem 24rem at 0% 0%, rgb(255 201 60 / 0.05), transparent 60%), var(--bg);
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  font-stretch: 112%;
+  font-stretch: 115%;
+  letter-spacing: -0.02em;
 }
 
-.condensed {
-  font-stretch: 75%;
+/* Small uppercase labels, the terminal's voice. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-3);
 }
 
-.tabular {
+.num {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(closest-side, black 55%, transparent);
 }
 
 ::selection {
-  background: var(--co);
-  color: var(--ink);
+  background: var(--cl);
+  color: var(--bg);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-  border-radius: 6px;
+  outline: 2px solid var(--cl);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 details > summary {
@@ -92,6 +107,10 @@ details > summary {
 }
 details > summary::-webkit-details-marker {
   display: none;
+}
+
+select option {
+  background: var(--panel);
 }
 
 @media (prefers-reduced-motion: reduce) {
