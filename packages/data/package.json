@@ -1,0 +1,34 @@
+{
+  "name": "@trifecta/data",
+  "version": "0.1.0",
+  "description": "One schema for company financials from Colombia, Chile and Peru, converted to dollars. Pure TypeScript.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./data/*": "./data/*"
+  },
+  "files": [
+    "dist",
+    "data"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "dataset": "tsx scripts/build.ts"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "fflate": "^0.8.4",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  }
+}
