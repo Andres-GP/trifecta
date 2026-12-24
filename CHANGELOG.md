@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.3] - 2026-12-24
+
+### Fixed
+
+- Inputs inside a ringed box no longer show a second focus outline.
+
 ## [0.4.2] - 2026-12-24
 
 ### Fixed
