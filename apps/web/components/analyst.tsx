@@ -2,6 +2,7 @@
 
 import { ArrowRight, ArrowUp, BadgeCheck, CircleAlert, LoaderCircle, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { Rich } from "./rich";
 import { useState } from "react";
 import { niceName } from "@/lib/country";
 import type { AskResponse } from "@/lib/types";
@@ -117,7 +118,7 @@ export function Analyst({
                   {t.response.steps.map((s) => TOOL_LABEL[s.tool] ?? s.tool).join(" · ")}
                 </p>
                 <div className="mt-2 text-[15px] leading-relaxed whitespace-pre-wrap">
-                  {t.response.answer}
+                  <Rich text={t.response.answer} />
                 </div>
                 {t.response.companies.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
