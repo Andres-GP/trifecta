@@ -49,12 +49,13 @@ export default function Home() {
             regla, listas para ponerlas lado a lado.
           </p>
           <div className="mt-8 flex flex-wrap gap-2.5">
-            <Link
+            {/* Native anchor: next/link ignores a second click when the URL already has the hash. */}
+            <a
               href="#tabla"
               className="inline-flex h-11 items-center gap-2 rounded-lg bg-fg px-5 font-medium text-bg hover:bg-fg/90"
             >
               Abrir el screener <ArrowDown className="h-4 w-4" />
-            </Link>
+            </a>
             <Link
               href="/comparar?ids=cl-90749000,co-900017447,pe-20100128056"
               className="inline-flex h-11 items-center gap-2 rounded-lg px-5 font-medium text-fg-2 ring-1 ring-line-2 hover:bg-panel hover:text-fg"
