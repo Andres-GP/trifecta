@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Rich } from "./rich";
 import { useState } from "react";
 import { niceName } from "@/lib/country";
-import type { AskResponse } from "@/lib/types";
+import { LIMITS, type AskResponse } from "@/lib/types";
 
 const TOOL_LABEL: Record<string, string> = {
   find_companies: "Buscó empresas",
@@ -41,7 +41,7 @@ export function Analyst({
       .slice(-3)
       .flatMap((t) => [
         { role: "user" as const, text: t.question },
-        { role: "model" as const, text: t.response?.answer ?? "" },
+        { role: "model" as const, text: (t.response?.answer ?? "").slice(0, LIMITS.answer) },
       ]);
     setTurns((prev) => [...prev, { question: q }]);
     let next: Turn;

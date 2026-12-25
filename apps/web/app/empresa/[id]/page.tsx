@@ -178,7 +178,7 @@ export default async function CompanyPage({ params }: Props) {
             </Link>
           )}
         </div>
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           {peers.map((p) => (
             <div key={p.country} className="rounded-xl bg-panel p-5 ring-1 ring-line">
               <p className="flex items-center gap-2 text-sm font-medium">

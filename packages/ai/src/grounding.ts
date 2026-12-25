@@ -14,9 +14,9 @@ export function parseNumber(raw: string): number {
 
 const NUMBER = /\d+(?:[.,]\d+)*/g;
 
-/** Every number in a tool output, walking objects and strings. */
+/** Every number in a tool output, walking objects and strings. Signs are ignored: text says "−3,2" or "cayó 3,2". */
 export function numbersIn(value: unknown, out: Set<number> = new Set<number>()): Set<number> {
-  if (typeof value === "number") out.add(value);
+  if (typeof value === "number") out.add(Math.abs(value));
   else if (typeof value === "string")
     for (const m of value.matchAll(NUMBER)) out.add(parseNumber(m[0]));
   else if (Array.isArray(value)) for (const v of value) numbersIn(v, out);

@@ -176,6 +176,8 @@ async function colombia(limit = 45): Promise<Omit<Company, "usd">[]> {
         `nit in (${nits.map(quote).join(",")})`,
         `concepto in (${[`Raz${R}n social de la sociedad`, `Clasificaci${R}n Industrial Internacional Uniforme Versi${R}n 4 A.C (CIIU)`].map(quote).join(",")})`,
       ].join(" AND "),
+      // Oldest first, so the latest name and activity win.
+      $order: "fecha_corte",
       $limit: "5000",
     }),
   ]);
