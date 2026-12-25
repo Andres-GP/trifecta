@@ -17,3 +17,6 @@ apps/web/data/
 
 # Raw regulator downloads (XBRL zips, SOAP responses)
 .cache/
+
+# Written by `next dev` for coding agents
+apps/web/AGENTS.md
