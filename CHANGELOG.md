@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.5] - 2026-12-25
+
+### Fixed
+
+- On phones the home page and some company pages were laid out up to 1,500 px wide and looked tiny. They now fit the screen.
+- The number check accepts figures from the question.
+- Follow-up questions work after a very long answer.
+- A company repeated in a comparison link shows up once.
+- "Urabá" is spelled correctly, and the dataset build uses the latest name and filing of each Colombian company.
+- Headings in the analyst's answers are rendered instead of showing the marks.
+
 ## [0.4.4] - 2026-12-25
 
 ### Added
