@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { GithubIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { DATA } from "@/lib/data";
-import { REPO } from "@/lib/site";
+import { AUTHOR, REPO } from "@/lib/site";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -24,12 +24,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title,
   description,
+  authors: [AUTHOR],
+  creator: AUTHOR.name,
   openGraph: { title, description, type: "website", locale: "es_CO" },
   twitter: { card: "summary_large_image", title, description },
 };
 
 export const viewport: Viewport = { themeColor: "#070b14", colorScheme: "dark" };
 
+// Rendered as native anchors: next/link ignores a second click on the current hash.
 const NAV = [
   ["/#tabla", "Screener"],
   ["/#paises", "Países"],
@@ -51,13 +54,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Link>
             <div className="hidden items-center text-sm text-fg-2 md:flex">
               {NAV.map(([href, label]) => (
-                <Link
+                <a
                   key={href}
                   href={href}
                   className="rounded-md px-3 py-1.5 transition hover:bg-panel-2 hover:text-fg"
                 >
                   {label}
-                </Link>
+                </a>
               ))}
             </div>
             <a
@@ -94,6 +97,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <p className="mt-4 max-w-md text-xs leading-relaxed text-fg-3">
                 Cifras de estados financieros públicos, convertidas a dólares por Trifecta. No es
                 asesoría de inversión. No estamos afiliados a ningún regulador. Código abierto, MIT.
+              </p>
+              <p className="mt-4 text-sm">
+                Hecho por{" "}
+                <a
+                  className="text-fg underline decoration-line-2 underline-offset-4 hover:decoration-fg"
+                  href={AUTHOR.url}
+                  rel="author"
+                >
+                  {AUTHOR.name}
+                </a>
               </p>
             </div>
             <ul className="grid gap-2 sm:text-right">

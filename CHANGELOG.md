@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.4] - 2026-12-25
+
+### Added
+
+- Author credit in the footer and the page metadata.
+
+### Fixed
+
+- "Abrir el screener" and the header section links work again after the first click; they did nothing when the URL already had the section's hash.
+
 ## [0.4.3] - 2026-12-24
 
 ### Fixed
