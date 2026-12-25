@@ -117,9 +117,9 @@ export function Explorer({
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[15rem_1fr]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[15rem_1fr]">
       {/* Filters */}
-      <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
+      <aside className="min-w-0 space-y-4 lg:sticky lg:top-28 lg:self-start">
         <label className="relative block">
           <span className="sr-only">Buscar empresa</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-fg-3" />
@@ -185,7 +185,7 @@ export function Explorer({
           </div>
         </fieldset>
 
-        <fieldset className="rounded-xl bg-panel p-3 ring-1 ring-line">
+        <fieldset className="min-w-0 rounded-xl bg-panel p-3 ring-1 ring-line">
           <legend className="label float-left mb-2 w-full px-1">Sector</legend>
           <div className="clear-both flex gap-1 overflow-x-auto lg:grid lg:max-h-80 lg:overflow-y-auto">
             {[{ key: "all", label: "Todos" }, ...sectors].map((s) => {

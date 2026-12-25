@@ -104,6 +104,7 @@ const WORDS = new Map<string, string>([
   ["t\uFFFDcnica", "técnica"],
   ["t\uFFFDcnicas", "técnicas"],
   ["t\uFFFDcnicos", "técnicos"],
+  ["urab\uFFFD", "urabá"],
   ["vaup\uFFFDs", "vaupés"],
   ["v\uFFFDlvulas", "válvulas"],
   ["v\uFFFDveres", "víveres"],

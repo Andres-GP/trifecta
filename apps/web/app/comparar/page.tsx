@@ -10,7 +10,7 @@ import { byId } from "@/lib/data";
 export const metadata: Metadata = { title: "Comparar empresas · Trifecta" };
 
 interface Props {
-  searchParams: Promise<{ ids?: string }>;
+  searchParams: Promise<{ ids?: string | string[] }>;
 }
 
 const MONEY: readonly [string, FigureName][] = [
@@ -23,9 +23,11 @@ const MONEY: readonly [string, FigureName][] = [
 ];
 
 export default async function ComparePage({ searchParams }: Props) {
-  const ids = ((await searchParams).ids ?? "").split(",").slice(0, 4);
+  // A repeated parameter arrives as an array.
+  const asked = [(await searchParams).ids ?? ""].flat().join(",").split(",");
+  const ids = [...new Set(asked.map((id) => id.trim()))].slice(0, 4);
   const list = ids.flatMap((id) => {
-    const c = byId(id.trim());
+    const c = byId(id);
     return c ? [c] : [];
   });
 

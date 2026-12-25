@@ -49,7 +49,7 @@ export interface ColombiaFiling {
   readonly figures: Figures;
 }
 
-/** Groups rows per company and keeps one filing: consolidated first, then separate. */
+/** Groups rows per company and keeps one filing: consolidated first, then separate, then the newest. */
 export function pickColombia(rows: readonly SuperRow[]): ColombiaFiling[] {
   const filings = new Map<string, ColombiaFiling & { figures: Figures }>();
   for (const r of rows) {
@@ -67,7 +67,8 @@ export function pickColombia(rows: readonly SuperRow[]): ColombiaFiling[] {
   const best = new Map<string, ColombiaFiling>();
   for (const f of filings.values()) {
     const prev = best.get(f.nit);
-    if (!prev || RANK[f.scope] < RANK[prev.scope]) best.set(f.nit, f);
+    const order = prev ? RANK[f.scope] - RANK[prev.scope] : -1;
+    if (!prev || order < 0 || (order === 0 && f.filing > prev.filing)) best.set(f.nit, f);
   }
   return [...best.values()];
 }

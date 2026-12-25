@@ -12,3 +12,9 @@ describe("Rich", () => {
     expect(html).toContain("•");
   });
 });
+
+it("shows headings without the markdown marks", () => {
+  const html = renderToStaticMarkup(<Rich text={"### Contexto\nTienes **10**"} />);
+  expect(html).not.toMatch(/[#*]/);
+  expect(html).toContain("Contexto</strong>");
+});
