@@ -65,6 +65,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </div>
             <a
               href={REPO}
+              aria-label="Código en GitHub"
               className="flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm text-fg-2 ring-1 ring-line hover:text-fg hover:ring-line-2"
             >
               <GithubIcon className="h-4 w-4" />

@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-export const LIMITS = { question: 1000, history: 8 } as const;
+export const LIMITS = { question: 1000, history: 8, answer: 4000 } as const;
 
 export const AskRequest = z.object({
   question: z.string().trim().min(2).max(LIMITS.question),
   history: z
-    .array(z.object({ role: z.enum(["user", "model"]), text: z.string().max(4000) }))
+    .array(z.object({ role: z.enum(["user", "model"]), text: z.string().max(LIMITS.answer) }))
     .max(LIMITS.history)
     .default([]),
 });
