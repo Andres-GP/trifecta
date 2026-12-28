@@ -4,8 +4,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { RATIO_ROWS, ratioOf } from "@/components/metric-rows";
-import { LOOK, niceName, pct } from "@/lib/country";
+import { LOOK, niceName, pct, signed } from "@/lib/country";
 import { byId } from "@/lib/data";
+import { track } from "@/lib/history";
 
 export const metadata: Metadata = { title: "Comparar empresas · Trifecta" };
 
@@ -112,6 +113,26 @@ export default async function ComparePage({ searchParams }: Props) {
                 better={r.better}
               />
             ))}
+          </Group>
+          <Group title="Historia" cols={cols}>
+            <Line
+              label="Crecimiento real"
+              hint="Ventas por año, sin inflación"
+              cols={cols}
+              list={list}
+              value={(c) => track(c.id).growth?.real ?? null}
+              format={signed}
+              better="high"
+            />
+            <Line
+              label="Preguntas buenas"
+              hint="De seis, en la ficha de cada una"
+              cols={cols}
+              list={list}
+              value={(c) => track(c.id).passed}
+              format={(v) => `${String(v)} de 6`}
+              better="high"
+            />
           </Group>
         </div>
       </div>

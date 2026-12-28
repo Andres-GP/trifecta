@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { GenerateResult, Llm, ToolCall } from "@trifecta/ai";
-import { ratios, type Dataset } from "@trifecta/data";
+import { ratios, type Dataset, type HistoryFile } from "@trifecta/data";
 import { describe, expect, it } from "vitest";
 import { buildCases, keyword } from "../src/cases.js";
 import { report } from "../src/report.js";
@@ -34,10 +34,13 @@ class ScriptedLlm implements Llm {
 }
 
 describe("cases", () => {
-  const cases = buildCases(data);
+  const past = JSON.parse(
+    readFileSync(new URL("../../data/data/history.json", import.meta.url), "utf8"),
+  ) as HistoryFile;
+  const cases = buildCases(data, past);
 
   it("builds every case with a company that exists", () => {
-    expect(cases).toHaveLength(14);
+    expect(cases).toHaveLength(16);
     expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
     for (const c of cases) {
       expect(data.companies.some((x) => x.id === c.expectedId)).toBe(true);

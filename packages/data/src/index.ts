@@ -14,3 +14,19 @@ export {
 } from "./colombia.js";
 export { formatUsd, formatMoney } from "./format.js";
 export { repair, fold } from "./text.js";
+export {
+  CHECKS,
+  backtest,
+  balances,
+  checks,
+  comparable,
+  growth,
+  reorganized,
+  type BacktestRow,
+  type Check,
+  type CheckId,
+  type Growth,
+  type HistoryFile,
+  type Inflation,
+  type YearPoint,
+} from "./history.js";

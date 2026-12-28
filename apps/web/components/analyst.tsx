@@ -11,6 +11,8 @@ const TOOL_LABEL: Record<string, string> = {
   find_companies: "Buscó empresas",
   rank_companies: "Armó un ranking",
   compare_companies: "Comparó empresas",
+  company_history: "Miró la historia",
+  rank_growth: "Ordenó por crecimiento",
 };
 
 interface Turn {

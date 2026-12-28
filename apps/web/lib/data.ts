@@ -17,7 +17,7 @@ export function byId(id: string): Company | undefined {
   return DATA.companies.find((c) => c.id === id);
 }
 
-export function toRow(c: Company): Row {
+export function toRow(c: Company, realGrowth: number | null = null): Row {
   const r = ratios(c.figures);
   return {
     id: c.id,
@@ -31,6 +31,7 @@ export function toRow(c: Company): Row {
     netMargin: r.netMargin,
     roe: r.roe,
     debtRatio: r.debtRatio,
+    realGrowth,
   };
 }
 

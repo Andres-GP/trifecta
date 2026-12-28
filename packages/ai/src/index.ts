@@ -24,6 +24,7 @@ export {
 } from "./langfuse.js";
 export { numbersIn, parseNumber, ungroundedNumbers } from "./grounding.js";
 export {
+  HISTORY_TOOLS,
   TOOLS,
   execute,
   runAgent,

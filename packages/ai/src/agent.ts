@@ -1,14 +1,22 @@
 import {
   COUNTRIES,
+  CHECKS,
   RATIOS,
   SECTORS,
   formatMoney,
   formatUsd,
+  checks,
+  comparable,
   fold,
+  growth,
+  reorganized,
+  ratio,
   ratios,
   type Company,
   type Country,
   type Dataset,
+  type Growth,
+  type HistoryFile,
   type RatioName,
   type Sector,
 } from "@trifecta/data";
@@ -46,6 +54,32 @@ const RankArgs = z.object({
 });
 const CompareArgs = z.object({ ids: z.array(z.string()).min(2).max(6) });
 
+const HistoryArgs = z.object({ id: z.string() });
+const GrowthArgs = z.object({
+  country: COUNTRY.optional(),
+  sector: SECTOR.optional(),
+  order: z.enum(["desc", "asc"]).optional(),
+  limit: z.number().int().min(1).max(15).optional(),
+});
+
+/** Below this many dollars of sales, yearly growth in % is mostly noise. */
+const MIN_REVENUE = 100_000_000;
+
+export const HISTORY_TOOLS: readonly ToolSpec[] = [
+  {
+    name: "company_history",
+    description:
+      "Up to seven years of one company: margin, ROE and debt per year, sales growth per year split into real growth, inflation and exchange rate, and six yes-or-no health questions.",
+    parameters: z.toJSONSchema(HistoryArgs),
+  },
+  {
+    name: "rank_growth",
+    description:
+      "Rank companies by real sales growth per year (inflation removed) over their comparable years. Leaves out banks, companies whose sales jumped or sank in a single year, and companies under US$ 100 million in sales. order asc gives the ones that shrank most.",
+    parameters: z.toJSONSchema(GrowthArgs),
+  },
+];
+
 export const TOOLS: readonly ToolSpec[] = [
   {
     name: "find_companies",
@@ -72,6 +106,7 @@ Answer in the user's language, in short paragraphs or a short list, for a regula
 - Amounts are compared in US dollars. Mention once that flows use the year's average rate and balances the year-end rate.
 - Ratios (margins, ROE, debt) compare across countries without conversion: prefer them for "who is better" questions.
 - Say which year the data is from and which regulator published it (Supersociedades, CMF or SMV).
+- For growth or trends use company_history or rank_growth when available. Lead with real growth, and name the years it covers.
 - Banks and insurers do not compare well with other companies: say so if they show up.
 - This is public filing data, not investment advice. Say so briefly at the end.`;
 
@@ -99,7 +134,23 @@ function display(metric: string, v: number): string {
   return formatUsd(v);
 }
 
-export function execute(data: Dataset, call: ToolCall): unknown {
+const signed = (v: number) => `${v > 0 ? "+" : ""}${v.toLocaleString("es-CO")} %`;
+
+function split(g: Growth) {
+  return {
+    years: `${String(g.from)}-${String(g.to)}`,
+    real_growth_per_year: signed(g.real),
+    inflation_per_year: signed(g.prices),
+    exchange_rate_effect_per_year: signed(g.currency),
+    growth_in_dollars_per_year: signed(g.dollars),
+  };
+}
+
+export function execute(data: Dataset, call: ToolCall, past?: HistoryFile): unknown {
+  const trend = (id: string) => {
+    const run = comparable(past?.companies[id] ?? []);
+    return { run, g: past && run.length >= 3 ? growth(run, past) : null };
+  };
   const pool = (country?: Country, sector?: Sector) =>
     data.companies.filter(
       (c) => (!country || c.country === country) && (!sector || c.sector === sector),
@@ -164,6 +215,51 @@ export function execute(data: Dataset, call: ToolCall): unknown {
         ),
       };
     }
+    case "company_history": {
+      const { id } = HistoryArgs.parse(call.args);
+      const c = data.companies.find((x) => x.id === id);
+      if (!c || !past) return { error: "unknown id, use find_companies first" };
+      const { run, g } = trend(id);
+      const questions = checks(run, past);
+      return {
+        ...row(c),
+        regulator: c.source.regulator,
+        reports_in: c.currency,
+        years: run.map((p) => ({
+          year: p.year,
+          ...Object.fromEntries(
+            (["netMargin", "roe", "debtRatio"] as const).flatMap((k) => {
+              const v = ratio(p.figures, k);
+              return v === null ? [] : [[RATIOS[k].label, display(k, v)]];
+            }),
+          ),
+        })),
+        growth: g ? split(g) : "fewer than three comparable years",
+        questions: questions?.map((q) => ({
+          question: CHECKS[q.id].question,
+          answer: q.pass ? "Sí" : "No",
+        })),
+        questions_passed: questions
+          ? `${String(questions.filter((q) => q.pass).length)} de ${String(questions.length)}`
+          : undefined,
+      };
+    }
+    case "rank_growth": {
+      const a = GrowthArgs.parse(call.args);
+      const list = pool(a.country, a.sector)
+        .filter((c) => c.sector !== "financial" && (c.usd.revenue ?? 0) >= MIN_REVENUE)
+        .flatMap((c) => {
+          const { run, g } = trend(c.id);
+          return g && !reorganized(run) ? [{ c, g }] : [];
+        })
+        .sort((x, y) => (a.order === "asc" ? x.g.real - y.g.real : y.g.real - x.g.real));
+      return {
+        compared: list.length,
+        ranking: list
+          .slice(0, a.limit ?? 10)
+          .map(({ c, g }, i) => ({ rank: i + 1, ...row(c), ...split(g) })),
+      };
+    }
     default:
       return { error: `Unknown tool ${call.name}` };
   }
@@ -187,6 +283,8 @@ export interface AgentResult {
 
 export interface AgentOptions {
   readonly maxSteps?: number;
+  /** Earlier years. Without them the agent has no history tools. */
+  readonly past?: HistoryFile;
   readonly history?: readonly { readonly role: "user" | "model"; readonly text: string }[];
 }
 
@@ -197,6 +295,7 @@ export async function runAgent(
   options: AgentOptions = {},
 ): Promise<AgentResult> {
   const maxSteps = options.maxSteps ?? 8;
+  const tools = options.past ? [...TOOLS, ...HISTORY_TOOLS] : TOOLS;
   const messages: Message[] = [
     ...(options.history ?? []).map((h): Message =>
       h.role === "user"
@@ -215,7 +314,7 @@ export async function runAgent(
   let retried = false;
 
   for (let step = 0; step < maxSteps; step++) {
-    const result = await llm.generate({ system: SYSTEM, messages, tools: TOOLS, temperature: 0.2 });
+    const result = await llm.generate({ system: SYSTEM, messages, tools, temperature: 0.2 });
     messages.push({
       role: "model",
       text: result.text,
@@ -226,7 +325,7 @@ export async function runAgent(
     if (result.toolCalls.length > 0) {
       const results: ToolResult[] = result.toolCalls.map((call) => {
         try {
-          return { call, output: execute(data, call) };
+          return { call, output: execute(data, call, options.past) };
         } catch (error) {
           return {
             call,

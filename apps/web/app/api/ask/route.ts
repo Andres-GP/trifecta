@@ -1,5 +1,6 @@
 import { runAgent, Tracer } from "@trifecta/ai";
 import { NextResponse } from "next/server";
+import { HISTORY } from "@/lib/history";
 import { DATA, byId } from "@/lib/data";
 import { getLlm, traceInfo } from "@/lib/server/llm";
 import { observe, observing } from "@/lib/server/observe";
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
   try {
     const r = await runAgent(tracer.wrap(llm, "ask"), DATA, parsed.data.question, {
       history: parsed.data.history,
+      past: HISTORY,
     });
     observe({
       name: "trifecta.ask",

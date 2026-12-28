@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LOOK, niceName, pct } from "@/lib/country";
 import type { Row } from "@/lib/types";
 
-type Metric = "revenue" | "netIncome" | "netMargin" | "roe" | "debtRatio";
+type Metric = "revenue" | "netIncome" | "netMargin" | "roe" | "debtRatio" | "realGrowth";
 type Country = Row["country"];
 
 const COLUMNS: readonly {
@@ -23,7 +23,18 @@ const COLUMNS: readonly {
   { key: "netMargin", label: "Margen", hint: "Utilidad sobre ingresos", money: false, wide: true },
   { key: "roe", label: "ROE", hint: "Utilidad sobre patrimonio", money: false, wide: true },
   { key: "debtRatio", label: "Deuda", hint: "Pasivos sobre activos", money: false, wide: true },
+  {
+    key: "realGrowth",
+    label: "Crec. real",
+    hint: "Ventas por año, sin inflación",
+    money: false,
+    wide: true,
+  },
 ];
+
+/** The sixth column needs a wider screen than the others. */
+const hidden = (key: Metric) =>
+  key === "realGrowth" ? "hidden xl:table-cell" : "hidden lg:table-cell";
 
 const PAGE = 30;
 const MAX_COMPARE = 4;
@@ -245,7 +256,7 @@ export function Explorer({
                     key={c.key}
                     aria-sort={active ? (sort.desc ? "descending" : "ascending") : "none"}
                     className={`w-24 px-2 py-1.5 text-right font-normal sm:w-28 ${
-                      c.wide && !active ? "hidden lg:table-cell" : ""
+                      c.wide && !active ? hidden(c.key) : ""
                     }`}
                   >
                     <button
@@ -304,7 +315,7 @@ export function Explorer({
                     return (
                       <td
                         key={c.key}
-                        className={`px-2 py-2.5 text-right ${c.wide && !active ? "hidden lg:table-cell" : ""}`}
+                        className={`px-2 py-2.5 text-right ${c.wide && !active ? hidden(c.key) : ""}`}
                       >
                         <span
                           className={`num block text-[13px] ${

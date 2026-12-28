@@ -41,4 +41,6 @@ export interface Row {
   readonly netMargin: number | null;
   readonly roe: number | null;
   readonly debtRatio: number | null;
+  /** Sales growth per year without inflation, over the comparable years. */
+  readonly realGrowth: number | null;
 }

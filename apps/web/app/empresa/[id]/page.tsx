@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RATIO_ROWS, ratioOf } from "@/components/metric-rows";
+import { TrackRecord } from "@/components/track-record";
 import { LOOK, niceName, pct } from "@/lib/country";
 import { DATA, byId, sectorMedian } from "@/lib/data";
 
@@ -107,6 +108,8 @@ export default async function CompanyPage({ params }: Props) {
           );
         })}
       </section>
+
+      <TrackRecord c={c} />
 
       <section className="mt-12">
         <h2 className="text-2xl font-bold tracking-tight">Contra su sector</h2>

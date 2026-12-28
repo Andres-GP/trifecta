@@ -19,8 +19,10 @@ The stock exchanges of Colombia, Chile and Peru are merging into one market, **n
 
 - **One table** of 244 companies (Colombia 45, Chile 30, Peru 169) for fiscal year 2025: revenue, net income, assets, margin, ROE and leverage, all in US dollars.
 - **Company pages** with the original figures in local currency, ratios against the sector median in the three countries and at home, and the largest peers in the other two countries.
+- **Seven years of history** (2019 to 2025) with growth split into what the company did, what inflation did and what the exchange rate did. [`/crecimiento`](https://trifecta-latam.vercel.app/crecimiento) ranks everyone by real growth.
+- **Six yes-or-no questions** per company, back-tested: of the companies that passed none, about two in three lost money the following year; of those that passed all six, about one in fifty.
 - **Side-by-side comparison** of up to four companies.
-- **An analyst** you can ask in Spanish. A Gemini model calls three tools over the dataset (`find_companies`, `rank_companies`, `compare_companies`), and a guardrail checks every number in its answer against what the tools returned. If one does not match it retries once, then flags it in the UI.
+- **An analyst** you can ask in Spanish. A Gemini model calls five tools over the dataset (`find_companies`, `rank_companies`, `compare_companies`, `company_history`, `rank_growth`), and a guardrail checks every number in its answer against what the tools returned. If one does not match it retries once, then flags it in the UI.
 
 ## Where the numbers come from
 
@@ -34,12 +36,19 @@ FX: Colombian TRM (datos.gov.co), Chilean _dólar observado_ (mindicador.cl) and
 
 > **Known gap.** Colombian issuers listed on the exchange (Ecopetrol, ISA, Grupo Argos…) report to the Superintendencia Financiera, which does not publish open data. The Colombian side therefore lists the largest companies reporting to Supersociedades. The app says so on the page.
 
+### Comparing years honestly
+
+- Two years are compared only when the currency and the kind of statements are the same. Moving from separate to consolidated statements adds the subsidiaries: it is not growth.
+- Real growth removes the average inflation of the country (World Bank; FRED for the United States). Companies that report in dollars use US inflation.
+- `(1 + real) × (1 + inflation) × (1 + currency) = 1 + growth in dollars`, so nothing is left unexplained.
+- The back-test answers the questions for each past year using only the data known then. The same company appears once per year, and only companies that kept filing are in the sample, so real losses are likely a bit higher.
+
 ## Architecture
 
 ```
 packages/data   @trifecta/data  Pure TypeScript: one schema, parsers for each regulator,
-                                FX conversion, ratios. `pnpm dataset` rebuilds data/trifecta.json.
-packages/evals  @trifecta/evals 14 questions with ground truth computed from the dataset; scores the
+                                FX conversion, ratios. history and back-test. `pnpm dataset` rebuilds data/*.json.
+packages/evals  @trifecta/evals 16 questions with ground truth computed from the dataset; scores the
                                 real agent on tool choice, company, figure and grounding, with gates.
 packages/ai     @trifecta/ai    Provider-agnostic LLM interface (Gemini, any OpenAI-compatible),
                                 retries, in-memory tracing, number grounding, the tool-calling agent.
@@ -65,7 +74,7 @@ Set `GEMINI_API_KEY` in `apps/web/.env.local` to turn on the analyst (free tier 
 Two layers, because they catch different things:
 
 1. **Data.** Every filing has to balance (assets = liabilities + equity, within 1%) before it enters the table. All 244 pass. This check found a unit bug in the Colombian ranking and two dead Chilean RUTs.
-2. **Agent.** `packages/evals` builds 14 questions from the dataset itself (rankings by country and sector, lookups, head-to-head comparisons), so the expected company and figure are exact and move with the data. The real agent answers each one and is scored on:
+2. **Agent.** `packages/evals` builds 16 questions from the dataset itself (rankings by country and sector, lookups, head-to-head comparisons), so the expected company and figure are exact and move with the data. The real agent answers each one and is scored on:
 
 | Metric        | What it checks                                           | Gate |
 | ------------- | -------------------------------------------------------- | ---- |
