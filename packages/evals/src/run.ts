@@ -1,5 +1,5 @@
 import { runAgent, type Llm, type TraceExport, type TraceSummary, Tracer } from "@trifecta/ai";
-import type { Dataset } from "@trifecta/data";
+import type { Dataset, HistoryFile } from "@trifecta/data";
 import type { Case } from "./cases.js";
 import { failed, score, summarize, type Score, type Summary } from "./score.js";
 
@@ -18,6 +18,7 @@ export async function runEval(
   cases: readonly Case[],
   options: {
     pauseMs?: number;
+    past?: HistoryFile;
     onCase?: (s: Score) => void;
     /** One trace per case, with the four checks as scores, ready to export. */
     onTrace?: (t: Omit<TraceExport, "service">) => void;
@@ -34,7 +35,9 @@ export async function runEval(
     let s: Score;
     let steps: TraceExport["steps"] = [];
     try {
-      const r = await runAgent(own.wrap(model, "eval"), data, c.question);
+      const r = await runAgent(own.wrap(model, "eval"), data, c.question, {
+        ...(options.past ? { past: options.past } : {}),
+      });
       answers[c.id] = r.answer;
       steps = r.steps;
       s = score(c, r);

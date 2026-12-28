@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [0.5.0] - 2026-12-27
+
+### Added
+
+- Seven years of history (2019 to 2025) on every company page, with sales in constant prices, margin, ROE and debt per year.
+- Growth in dollars split into real growth, inflation and exchange rate. New page at `/crecimiento` that ranks the companies by real growth.
+- Six yes-or-no questions per company, back-tested on every past year since 2021. The page shows how often companies with the same score lost money the following year.
+- Real growth in the screener, and real growth and questions in the comparison.
+- The analyst can read a company's history and rank by real growth, with two new eval cases.
+
+### Fixed
+
+- Chilean filings that name the company in another way, or carry another company's RUT inside, are read instead of skipped.
+
 ## [0.4.5] - 2026-12-25
 
 ### Fixed

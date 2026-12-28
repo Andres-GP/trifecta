@@ -39,6 +39,11 @@ export function pct(v: number | null | undefined, digits = 1): string {
   return `${v.toLocaleString("es-CO", { maximumFractionDigits: digits, minimumFractionDigits: digits })} %`;
 }
 
+/** A change, with its sign: "+4,2 %". */
+export function signed(v: number): string {
+  return `${v > 0 ? "+" : ""}${pct(v)}`;
+}
+
 /** Company names arrive in capitals from two of the three regulators. */
 export function niceName(name: string): string {
   if (name !== name.toUpperCase()) return name;
@@ -51,6 +56,8 @@ export function niceName(name: string): string {
       if (keep.has(w.toUpperCase())) return w.toUpperCase();
       // Acronyms like SQM or YPF stay in capitals.
       if (w.length <= 4 && !/[aeiouáéíóú]/.test(w)) return w.toUpperCase();
+      // "S.a.s", "C.i", "E.s.p.": initials, however the filing wrote the dots.
+      if (/^(?:[a-záéíóú]\.)+[a-z]?\.?$/.test(w)) return w.toUpperCase();
       if (i > 0 && small.has(w)) return w;
       return w.charAt(0).toUpperCase() + w.slice(1);
     })
