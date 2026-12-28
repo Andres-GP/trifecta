@@ -314,7 +314,13 @@ export async function runAgent(
   let retried = false;
 
   for (let step = 0; step < maxSteps; step++) {
-    const result = await llm.generate({ system: SYSTEM, messages, tools, temperature: 0.2 });
+    // On the last step there are no tools left to call: it has to answer with what it has.
+    const result = await llm.generate({
+      system: SYSTEM,
+      messages,
+      tools: step > 0 && step === maxSteps - 1 ? [] : tools,
+      temperature: 0.2,
+    });
     messages.push({
       role: "model",
       text: result.text,

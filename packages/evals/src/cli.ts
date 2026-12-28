@@ -47,7 +47,7 @@ const run = await runEval(llm, data, cases, {
         },
       }
     : {}),
-  pauseMs: Number(process.env.PAUSE_MS ?? "4000"),
+  pauseMs: Number(process.env.PAUSE_MS ?? "12000"),
   onCase: (s) => {
     console.log(
       `${s.id.padEnd(40)} tool=${String(s.tool)} company=${String(s.entity)} figure=${String(s.figure)} grounded=${String(s.grounded)}${s.error ? ` error=${s.error}` : ""}`,

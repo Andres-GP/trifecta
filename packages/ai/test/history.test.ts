@@ -86,6 +86,14 @@ describe("history tools", () => {
     );
   });
 
+  it("takes the tools away on the last step, so it has to answer", async () => {
+    const again = { calls: [{ name: "rank_growth", args: {} }] };
+    const llm = new ScriptedLlm([again, again, "Sube creció más."]);
+    const r = await runAgent(llm, DATA, "¿Quién creció más?", { past: PAST, maxSteps: 3 });
+    expect(r.answer).toBe("Sube creció más.");
+    expect(llm.requests.map((q) => q.tools?.length ?? 0)).toEqual([5, 5, 0]);
+  });
+
   it("only offers them when there is a past to read", async () => {
     const llm = new ScriptedLlm([
       { calls: [{ name: "rank_growth", args: {} }] },
