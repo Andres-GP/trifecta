@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
 ### Added
 
 - Seven years of history (2019 to 2025) on every company page, with sales in constant prices, margin, ROE and debt per year.
