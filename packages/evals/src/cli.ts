@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { exportTrace, GeminiLlm, langfuseConfig, withRetry } from "@trifecta/ai";
-import type { Dataset } from "@trifecta/data";
+import type { Dataset, HistoryFile } from "@trifecta/data";
 import { buildCases } from "./cases.js";
 import { report } from "./report.js";
 import { runEval } from "./run.js";
@@ -15,8 +15,11 @@ if (!apiKey) {
 const data = JSON.parse(
   readFileSync(new URL("../../data/data/trifecta.json", import.meta.url), "utf8"),
 ) as Dataset;
+const past = JSON.parse(
+  readFileSync(new URL("../../data/data/history.json", import.meta.url), "utf8"),
+) as HistoryFile;
 const limit = Number(process.env.CASES ?? "0");
-const all = buildCases(data);
+const all = buildCases(data, past);
 const cases = limit > 0 ? all.slice(0, limit) : all;
 const model = process.env.GEMINI_MODEL;
 const llm = withRetry(new GeminiLlm({ apiKey, ...(model ? { model } : {}) }), { retries: 4 });
@@ -28,6 +31,7 @@ const session = `eval-${new Date().toISOString().slice(0, 16)}`;
 const exports: Promise<{ ok: boolean }>[] = [];
 
 const run = await runEval(llm, data, cases, {
+  past,
   ...(langfuse
     ? {
         onTrace: (t) => {
@@ -43,7 +47,7 @@ const run = await runEval(llm, data, cases, {
         },
       }
     : {}),
-  pauseMs: Number(process.env.PAUSE_MS ?? "4000"),
+  pauseMs: Number(process.env.PAUSE_MS ?? "12000"),
   onCase: (s) => {
     console.log(
       `${s.id.padEnd(40)} tool=${String(s.tool)} company=${String(s.entity)} figure=${String(s.figure)} grounded=${String(s.grounded)}${s.error ? ` error=${s.error}` : ""}`,

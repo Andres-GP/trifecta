@@ -6,15 +6,16 @@ import { Explorer } from "@/components/explorer";
 import { Towers } from "@/components/towers";
 import { LOOK, niceName, pct } from "@/lib/country";
 import { DATA, countryStats, toRow } from "@/lib/data";
+import { track } from "@/lib/history";
 
 const SUGGESTIONS = [
   "¿Cuáles son las 5 empresas con más ingresos de los tres países?",
   "¿Qué minera tiene mejor margen, la de Chile o la de Perú?",
-  "Compara a Cencosud en Chile con Cencosud Colombia",
+  "¿Qué empresas chilenas crecieron más, sin contar la inflación?",
 ] as const;
 
 export default function Home() {
-  const rows = DATA.companies.map(toRow);
+  const rows = DATA.companies.map((c) => toRow(c, track(c.id).growth?.real ?? null));
   const stats = (["CO", "CL", "PE"] as const).map(countryStats);
   const total = rows.reduce((s, r) => s + (r.revenue ?? 0), 0);
   const used = new Set(rows.map((r) => r.sector));
@@ -168,7 +169,7 @@ export default function Home() {
             <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Pregúntale a la tabla</h2>
             <p className="mt-4 max-w-md leading-relaxed text-fg-2">
               Escribe como le hablarías a un analista. Un modelo decide qué herramienta usar
-              (buscar, ordenar o comparar) y responde con los datos de arriba.
+              (buscar, ordenar, comparar o ver la historia) y responde con los datos de arriba.
             </p>
             <ul className="mt-8 space-y-4 text-sm text-fg-2">
               <li className="flex gap-3">
@@ -248,6 +249,10 @@ const FAQ = [
   [
     "¿Cómo sé que los números están bien?",
     "Antes de entrar a la tabla, cada empresa pasa una prueba simple: activos tienen que ser iguales a pasivos más patrimonio, con menos de 1% de diferencia. Las 244 la pasan. Y cada ficha enlaza al documento original del regulador.",
+  ],
+  [
+    "¿Qué es crecer de verdad?",
+    "Si una empresa vende 10% más pero los precios subieron 8%, creció cerca de 2%. En la historia de cada ficha quitamos la inflación de su país y separamos lo que hizo el dólar. Solo comparamos años con la misma moneda y el mismo tipo de estados: pasar de estados separados a consolidados infla las ventas sin que la empresa haya vendido más.",
   ],
   [
     "¿Por qué los bancos no salen en margen o ROE?",

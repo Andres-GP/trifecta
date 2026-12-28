@@ -55,7 +55,10 @@ function contexts(xml: string): Map<string, Context> {
  * @param periodEnd Year-end date, YYYY-MM-DD.
  */
 export function parseChileXbrl(xml: string, periodEnd: string): ChileFiling {
-  const rut = /identifier\s+scheme=["'][^"']*rut["']\s*>\s*([\dKk-]+)\s*</i.exec(xml)?.[1];
+  // The scheme ends in "rut" in most files and in the RUT itself in some, so read only the value.
+  const rut = /identifier\s+scheme=["'][^"']*["']\s*>\s*(\d[\d.]*(?:-[\dKk])?)\s*</i
+    .exec(xml)?.[1]
+    ?.replace(/\./g, "");
   if (!rut) throw new Error("XBRL without a RUT");
   const ctx = contexts(xml);
   const yearStart = `${periodEnd.slice(0, 4)}-01-01`;

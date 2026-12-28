@@ -1,10 +1,14 @@
 import {
   RATIOS,
+  comparable,
   formatUsd,
+  growth,
+  reorganized,
   ratios,
   type Company,
   type Country,
   type Dataset,
+  type HistoryFile,
   type RatioName,
   type Sector,
 } from "@trifecta/data";
@@ -112,8 +116,35 @@ const SECTORS_TO_RANK: readonly [Sector, string][] = [
   ["consumer", "empresa de alimentos y bebidas"],
 ];
 
-export function buildCases(data: Dataset): Case[] {
-  const cases: Case[] = [];
+/** The company whose sales grew most without inflation, recomputed here instead of asking the tool. */
+function growthCases(data: Dataset, past: HistoryFile): Case[] {
+  return (["CL", "CO"] as const).flatMap((country): Case[] => {
+    const top = data.companies
+      .filter((c) => c.country === country && c.sector !== "financial")
+      .filter((c) => (c.usd.revenue ?? 0) >= 100_000_000)
+      .flatMap((c) => {
+        const run = comparable(past.companies[c.id] ?? []);
+        const g = run.length >= 3 && !reorganized(run) ? growth(run, past) : null;
+        return g ? [{ c, real: g.real }] : [];
+      })
+      .sort((a, b) => b.real - a.real)[0];
+    if (!top) return [];
+    return [
+      {
+        id: `growth-${country}`,
+        kind: "rank",
+        question: `Sin contar la inflación, ¿qué empresa de ${COUNTRY_NAME[country]} creció más en ventas por año, y cuánto?`,
+        tools: ["rank_growth"],
+        expectedId: top.c.id,
+        mustMention: keyword(top.c.name),
+        expectedDisplay: `${top.real.toLocaleString("es-CO")} %`,
+      },
+    ];
+  });
+}
+
+export function buildCases(data: Dataset, past?: HistoryFile): Case[] {
+  const cases: Case[] = past ? growthCases(data, past) : [];
   const all = data.companies;
   const make = (
     c: Omit<Case, "mustMention" | "expectedDisplay">,

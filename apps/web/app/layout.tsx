@@ -35,6 +35,7 @@ export const viewport: Viewport = { themeColor: "#070b14", colorScheme: "dark" }
 // Rendered as native anchors: next/link ignores a second click on the current hash.
 const NAV = [
   ["/#tabla", "Screener"],
+  ["/crecimiento", "Crecimiento"],
   ["/#paises", "Países"],
   ["/#analista", "Analista"],
   ["/#metodo", "Método"],
@@ -51,6 +52,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
               <Logo />
               Trifecta
+            </Link>
+            <Link href="/crecimiento" className="ml-auto text-sm text-fg-2 hover:text-fg md:hidden">
+              Crecimiento
             </Link>
             <div className="hidden items-center text-sm text-fg-2 md:flex">
               {NAV.map(([href, label]) => (
